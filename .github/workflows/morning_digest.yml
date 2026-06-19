@@ -1,0 +1,26 @@
+name: Morning Digest → Telegram
+
+on:
+  schedule:
+    - cron: '0 4 * * *'  # 07:00 по Москве (UTC+3)
+  workflow_dispatch:      # ручной запуск для теста
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Установить зависимости
+        run: pip install requests pytz
+
+      - name: Отправить дайджест
+        env:
+          TODOIST_TOKEN: ${{ secrets.TODOIST_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/morning_digest.py
